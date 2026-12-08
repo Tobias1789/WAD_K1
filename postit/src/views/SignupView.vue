@@ -25,14 +25,14 @@ export default {
   name: "SignupView",
   data() {
     return {
-      email: ""
+      email: "",
       password: "",
       // conditions that the password did not satisfy (filled when Signup is clicked)
       errors: []
     }
   },
   methods: {
-    signup() {
+    async signup() {
       const p = this.password
       const list = []
       if (p.length < 8 || p.length >= 15) {
