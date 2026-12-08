@@ -1,11 +1,10 @@
 <template>
   <main class="center">
     <section class="card">
-      <h2>Signup</h2>
       <form @submit.prevent="signup">
         <div class="row">
           <label for="email">Email</label>
-          <input id="email" type="email" placeholder="Email" required />
+          <input id="email" type="email" placeholder="Email" v-model="email" required />
         </div>
         <div class="row">
           <label for="password">Password</label>
@@ -26,6 +25,7 @@ export default {
   name: "SignupView",
   data() {
     return {
+      email: ""
       password: "",
       // conditions that the password did not satisfy (filled when Signup is clicked)
       errors: []
@@ -54,6 +54,27 @@ export default {
         list.push("It should include the character _")
       }
       this.errors = list
+      if (list.length === 0) {
+        try {
+          const res = await fetch("http://localhost:3000/auth/signup", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({
+              email: this.email,
+              password: this.password
+            })
+          })
+          const data = await res.json()
+          if (!res.ok) {
+            this.errors = [data.error || "Signup failed"]
+            return
+          }
+          this.$router.push("/")
+        } catch (err) {
+          this.errors = ["Server error"]
+        }
+      }
     }
   }
 }
