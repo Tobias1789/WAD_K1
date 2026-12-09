@@ -2,6 +2,7 @@
   <main>
     <aside></aside>
     <section class="feed">
+    <button class="primary" type="button" @click="logout">Logout</button>
     <button class="primary" type="button" @click="resetLikes">
         Reset likes
       </button>
@@ -32,6 +33,12 @@ export default {
    methods: {
     resetLikes() {
       this.$store.commit("RESET_LIKES")
+    },
+    async logout() {
+    await fetch("http://localhost:3000/auth/logout", {
+      credentials: "include"
+    })
+    this.$router.push("/login")
     }
   }
 }

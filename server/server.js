@@ -44,7 +44,31 @@ app.post("/auth/signup", async (req, res) => {
     res.status(500).json({ error: "Server error" });
   }
 });
+app.post("/auth/login", async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    const result = await pool.query("SELECT * FROM users WHERE email = $1", [email]);
+    if (result.rows.length === 0) {
+      return res.status(401).json({ error: "User is not registered" });
+    }
 
+    const validPassword = await bcrypt.compare(password, result.rows[0].password);
+    if (!validPassword) {
+      return res.status(401).json({ error: "Incorrect password" });
+    }
+
+    const token = jwt.sign({ id: result.rows[0].id }, SECRET, { expiresIn: "1h" });
+    res
+      .cookie("jwt", token, { httpOnly: true, maxAge: 3600000 })
+      .status(200)
+      .json({ user_id: result.rows[0].id });
+  } catch (err) {
+    res.status(500).json({ error: "Server error" });
+  }
+});
+app.get("/auth/logout", (req, res) => {
+  res.clearCookie("jwt").json({ message: "Logged out" });
+});
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
